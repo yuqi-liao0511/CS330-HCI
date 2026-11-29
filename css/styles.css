@@ -35,6 +35,8 @@ p { margin: 0; }
 .notice { background: var(--amber-soft); color: #6a4510; font-size: .85rem; text-align: center; padding: 6px 16px; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 60px; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-text small { font-size: .72rem; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
 .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--purple); position: relative; }
 .brand-mark::after { content: ""; position: absolute; left: 7px; top: 5px; width: 12px; height: 16px; border: 2.5px solid #fff; border-radius: 2px; }
 .tabs { display: flex; gap: 4px; height: 100%; overflow-x: auto; }
