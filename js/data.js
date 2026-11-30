@@ -14,10 +14,10 @@ export const BUILDINGS = {
   kresge:    { name: "Kresge Hall",              x: -100, y: -180, color: "#3F7D6E" },
   norris:    { name: "Norris University Center", x: 180,  y: 80,   color: "#B8433A" },
   wirtz:     { name: "Wirtz Center",             x: 250,  y: -260, color: "#8E5BA8" },
-  annenberg: { name: "Annenberg Hall",           x: -70,  y: 450,  color: "#4D6FA8" },
+  annenberg: { name: "Annenberg Hall",           x: 20,   y: 650,  color: "#4D6FA8" },
   mudd:      { name: "Mudd Library",             x: 100,  y: 900,  color: "#2E7D8C" },
   tech:      { name: "Technological Institute",  x: -120, y: 950,  color: "#C47A1C" },
-  shepard:   { name: "Shepard Hall",             x: -420, y: -600, color: "#6B6680" },
+  shepard:   { name: "Shepard Hall",             x: -850, y: -600, color: "#6B6680" },
 };
 
 export const ROOM_TYPES = {
