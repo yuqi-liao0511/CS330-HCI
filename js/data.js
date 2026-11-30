@@ -6,17 +6,18 @@ export const DAY_END = 24;           // midnight
 export const SLOT_MIN = 30;          // 30-minute slots
 export const SLOTS = (DAY_END - DAY_START) * 60 / SLOT_MIN; // 32
 
+
 export const BUILDINGS = {
-  main:      { name: "Main Library",              x: 0,    y: 0,    color: "#4E2A84" },
-  deering:   { name: "Deering Library",           x: -180, y: 180,  color: "#7A5C3E" },
-  harris:    { name: "Harris Hall",               x: -330, y: 60,   color: "#5B7A99" },
-  kresge:    { name: "Kresge Hall",               x: -320, y: 330,  color: "#3F7D6E" },
-  norris:    { name: "Norris University Center",  x: -120, y: -420, color: "#B8433A" },
-  wirtz:     { name: "Wirtz Center",              x: 180,  y: -700, color: "#8E5BA8" },
-  annenberg: { name: "Annenberg Hall",            x: -250, y: 820,  color: "#4D6FA8" },
-  mudd:      { name: "Mudd Library",              x: 230,  y: 980,  color: "#2E7D8C" },
-  tech:      { name: "Technological Institute",   x: 60,   y: 1060, color: "#C47A1C" },
-  shepard:   { name: "Shepard Hall",              x: -520, y: 1100, color: "#6B6680" },
+  main:      { name: "Main Library",             x: -80,  y: 240,  color: "#4E2A84" },
+  deering:   { name: "Deering Library",          x: -250, y: 200,  color: "#7A5C3E" },
+  harris:    { name: "Harris Hall",              x: -320, y: -260, color: "#5B7A99" },
+  kresge:    { name: "Kresge Hall",              x: -100, y: -180, color: "#3F7D6E" },
+  norris:    { name: "Norris University Center", x: 180,  y: 80,   color: "#B8433A" },
+  wirtz:     { name: "Wirtz Center",             x: 250,  y: -260, color: "#8E5BA8" },
+  annenberg: { name: "Annenberg Hall",           x: -70,  y: 450,  color: "#4D6FA8" },
+  mudd:      { name: "Mudd Library",             x: 100,  y: 900,  color: "#2E7D8C" },
+  tech:      { name: "Technological Institute",  x: -120, y: 950,  color: "#C47A1C" },
+  shepard:   { name: "Shepard Hall",             x: -420, y: -600, color: "#6B6680" },
 };
 
 export const ROOM_TYPES = {
