@@ -17,7 +17,7 @@ export const BUILDINGS = {
   annenberg: { name: "Annenberg Hall",           x: 20,   y: 650,  color: "#4D6FA8" },
   mudd:      { name: "Mudd Library",             x: 100,  y: 900,  color: "#2E7D8C" },
   tech:      { name: "Technological Institute",  x: -120, y: 950,  color: "#C47A1C" },
-  shepard:   { name: "Shepard Hall",             x: -650, y: -600, color: "#6B6680" },
+  shepard:   { name: "Shepard Hall",             x: -500, y: -600, color: "#6B6680" },
 };
 
 export const ROOM_TYPES = {
