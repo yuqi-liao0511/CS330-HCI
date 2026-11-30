@@ -108,11 +108,10 @@ export function scheduleStrip(container, { roomId, date, sel, onChange, ignoreBo
   strip.addEventListener("pointerdown", (e) => {
     const s = slotAt(e);
     if (s == null || !ok(s)) return;
-
+  
     anchor = s;
     moved = false;
     strip.setPointerCapture(e.pointerId);
-    paint({ start: s, end: s + 1 });
     e.preventDefault();
   });
 
