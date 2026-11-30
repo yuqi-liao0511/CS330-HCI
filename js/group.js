@@ -381,7 +381,7 @@ function showHover(c) {
   h.innerHTML = `<b>${esc(dayLabel(c.d))} ${slotTime(c.s)}</b><br><span style="color:var(--green)">Free: ${esc(yes.join(", ") || "nobody")}</span><br><span class="muted">Busy: ${esc(no.join(", ") || "nobody")}</span>`;
 }
 function addSamples() {
-  const names = ["Zoe", "Kaylyn", "Cai"].filter((n) => !plan.members.some((m) => m.name === n));
+  const names = ["Willie", "Pear", "Fiona"].filter((n) => !plan.members.some((m) => m.name === n));
   if (!names.length) { toast("Sample groupmates already added"); return; }
   names.forEach((n, j) => {
     const avail = [];
