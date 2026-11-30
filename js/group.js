@@ -212,9 +212,9 @@ function step2(body) {
           </div>` : ""}
           <div style="flex:1;min-width:300px">
             <h3>${group ? "Group availability" : "Pick your time"}</h3>
-            <p class="small muted" style="margin:4px 0 10px">${group ? "Darker means more people are free. <b>Drag down one day</b> to pick the meeting time." : "Drag down one day to choose when you need the room."}</p>
+            <p class="small muted" style="margin:4px 0 10px">${group ? "Darker boxes mean more available groupmates. <b>Drag down one day</b> to pick the meeting time." : "Drag down one day to choose when you need the room."}</p>
             <div class="grid-wrap">${gridHtml("g-group", "group")}</div>
-            ${group ? `<div class="legend" style="margin-top:8px"><span>0/${total}</span>${Array.from({ length: total + 1 }, (_, i) => `<span class="sw" style="background:${heat(i, total)}"></span>`).join("")}<span>${total}/${total} free</span><span class="spacer"></span><span><span class="sw" style="background:var(--amber)"></span>Picked</span></div>` : ""}
+            ${group ? `<div class="legend" style="margin-top:8px"><span>0/${total}</span>${Array.from({ length: total + 1 }, (_, i) => `<span class="sw" style="background:${heat(i, total)}"></span>`).join("")}<span>${total}/${total} available</span><span class="spacer"></span><span><span class="sw" style="background:var(--amber)"></span>Picked</span></div>` : ""}
           </div>
         </div>
       </div>
@@ -248,7 +248,7 @@ function step2(body) {
     </div>
     <div class="pickbar" aria-live="polite">
       ${plan.pick ? `<div><b>${esc(dayLabel(plan.pick.day))}, ${rangeLabel(plan.pick.start, plan.pick.end)}</b> <span style="opacity:.75">(${durationLabel(plan.pick.end - plan.pick.start)})</span>
-        ${who ? `<div class="small" style="opacity:.85">${who.yes.length} of ${total} can make it${who.no.length ? ` · missing ${esc(who.no.join(", "))}` : ""}</div>` : ""}</div>`
+        ${who ? `<div class="small" style="opacity:.85">${who.yes.length} of ${total} available${who.no.length ? ` · missing ${esc(who.no.join(", "))}` : ""}</div>` : ""}</div>`
       : `<div>No time picked yet. ${group ? "Drag down one day on the group grid, or choose a best time." : "Drag down one day on the grid."}</div>`}
       <span class="spacer"></span>
       ${plan.pick ? `<button class="btn sm ghost" id="pick-clear" style="color:#fff">Clear</button>` : ""}
