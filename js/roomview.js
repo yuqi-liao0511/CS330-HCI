@@ -6,54 +6,151 @@ import {
 } from "./util.js";
 
 // Renders a day schedule strip; supports drag-to-select a free range.
+
+// Renders a day schedule strip; supports click and drag selection.
 export function scheduleStrip(container, { roomId, date, sel, onChange, ignoreBookingId, readOnly = false, highlight = null }) {
   const busy = busySlots(roomId, date, ignoreBookingId);
   const mine = store.mineFor(roomId, date);
+
   const cls = (s) => {
     const c = ["slot"];
     if ((s + 1) % 2 === 0) c.push("hour");
     if (isPastSlot(date, s)) c.push("past");
     else if (mine.has(s) && busy.has(s)) c.push("mine");
     else if (busy.has(s)) c.push("busy");
+
     const r = sel || highlight;
     if (r && s >= r.start && s < r.end) c.push("sel");
     return c.join(" ");
   };
-  const title = (s) => `${slotTime(s)} · ${isPastSlot(date, s) ? "past" : mine.has(s) ? "your booking" : busy.has(s) ? "booked" : "free"}`;
+
+  const title = (s) =>
+    `${slotTime(s)} · ${isPastSlot(date, s) ? "past" : mine.has(s) ? "your booking" : busy.has(s) ? "booked" : "free"}`;
+
   container.innerHTML = `
     <div class="sched" role="group" aria-label="Schedule for ${esc(dayLabel(date, { full: true }))}">
-      ${Array.from({ length: SLOTS }, (_, s) => `<div class="${cls(s)}" data-s="${s}" title="${title(s)}"></div>`).join("")}
+      ${Array.from({ length: SLOTS }, (_, s) =>
+        `<div class="${cls(s)}" data-s="${s}" title="${title(s)}"></div>`
+      ).join("")}
     </div>
-    <div class="hours">${Array.from({ length: SLOTS / 2 }, (_, h) => `<span>${h % 2 === 0 ? slotTime(h * 2, true) : ""}</span>`).join("")}</div>`;
+    <div class="hours">
+      ${Array.from({ length: SLOTS / 2 }, (_, h) =>
+        `<span>${h % 2 === 0 ? slotTime(h * 2, true) : ""}</span>`
+      ).join("")}
+    </div>`;
+
   if (readOnly) return;
+
   const strip = container.querySelector(".sched");
-  const ok = (s) => !busy.has(s) && !isPastSlot(date, s);
+  const ok = (s) => s >= 0 && s < SLOTS && !busy.has(s) && !isPastSlot(date, s);
+
   let anchor = null;
+  let moved = false;
+
+  const paint = (r) => {
+    strip.querySelectorAll(".slot").forEach((el) => {
+      const s = +el.dataset.s;
+      el.classList.toggle("sel", s >= r.start && s < r.end);
+    });
+  };
+
+  const slotAt = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".slot");
+    return el && strip.contains(el) ? +el.dataset.s : null;
+  };
+
   const rangeFrom = (a, b) => {
-    let lo = Math.min(a, b), hi = Math.max(a, b);
-    // keep the range contiguous and free, growing out from the anchor
-    if (b >= a) { hi = a; while (hi + 1 <= b && ok(hi + 1)) hi++; lo = a; }
-    else { lo = a; while (lo - 1 >= b && ok(lo - 1)) lo--; hi = a; }
-    return { start: lo, end: hi + 1 };
+    const direction = b >= a ? 1 : -1;
+    let start = a;
+    let end = a + 1;
+
+    for (let s = a + direction; direction > 0 ? s <= b : s >= b; s += direction) {
+      if (!ok(s)) break;
+      start = Math.min(start, s);
+      end = Math.max(end, s + 1);
+    }
+
+    return { start, end };
   };
-  const paint = (r) => strip.querySelectorAll(".slot").forEach((el) => {
-    const s = +el.dataset.s; el.classList.toggle("sel", s >= r.start && s < r.end);
-  });
-  const slotAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".slot"); return el && strip.contains(el) ? +el.dataset.s : null; };
+
+  const clickSlot = (s) => {
+    if (!ok(s)) return;
+
+    let next;
+
+    if (!sel) {
+      // First click: select exactly 30 minutes.
+      next = { start: s, end: s + 1 };
+    } else if (s >= sel.start && s < sel.end) {
+      // Clicking a selected slot removes it.
+      if (sel.start === sel.end - 1) {
+        next = null;
+      } else if (s === sel.start) {
+        next = { start: sel.start + 1, end: sel.end };
+      } else {
+        // Keep the continuous portion before the clicked slot.
+        next = { start: sel.start, end: s };
+      }
+    } else if (s === sel.end && ok(s)) {
+      // Click the next adjacent slot to extend.
+      next = { start: sel.start, end: sel.end + 1 };
+    } else if (s === sel.start - 1 && ok(s)) {
+      // Click the previous adjacent slot to extend.
+      next = { start: s, end: sel.end };
+    } else {
+      // A non-adjacent click starts a new selection.
+      next = { start: s, end: s + 1 };
+    }
+
+    onChange?.(next);
+  };
+
   strip.addEventListener("pointerdown", (e) => {
-    const s = slotAt(e); if (s == null || !ok(s)) return;
-    anchor = s; strip.setPointerCapture(e.pointerId); paint({ start: s, end: s + 1 }); e.preventDefault();
+    const s = slotAt(e);
+    if (s == null || !ok(s)) return;
+
+    anchor = s;
+    moved = false;
+    strip.setPointerCapture(e.pointerId);
+    paint({ start: s, end: s + 1 });
+    e.preventDefault();
   });
-  strip.addEventListener("pointermove", (e) => { if (anchor == null) return; const s = slotAt(e); if (s != null) paint(rangeFrom(anchor, s)); });
-  const finish = (e) => {
+
+  strip.addEventListener("pointermove", (e) => {
     if (anchor == null) return;
-    const s = slotAt(e) ?? anchor; const r = rangeFrom(anchor, s); anchor = null;
-    // a single click selects one hour if possible
-    if (r.end - r.start === 1 && ok(r.end) && r.end < SLOTS) r.end++;
-    onChange?.(r);
-  };
-  strip.addEventListener("pointerup", finish);
-  strip.addEventListener("pointercancel", () => { anchor = null; });
+
+    const s = slotAt(e);
+    if (s == null) return;
+
+    if (s !== anchor) moved = true;
+
+    if (moved) {
+      paint(rangeFrom(anchor, s));
+    }
+  });
+
+  strip.addEventListener("pointerup", (e) => {
+    if (anchor == null) return;
+
+    const start = anchor;
+    const end = slotAt(e) ?? anchor;
+    const wasDragged = moved;
+
+    anchor = null;
+    moved = false;
+
+    if (wasDragged) {
+      onChange?.(rangeFrom(start, end));
+    } else {
+      clickSlot(start);
+    }
+  });
+
+  strip.addEventListener("pointercancel", () => {
+    anchor = null;
+    moved = false;
+    paint(sel || { start: -1, end: -1 });
+  });
 }
 
 // Full room detail pop-up with booking.
@@ -107,7 +204,7 @@ export function openRoom(room, opts = {}) {
             <span><span class="sw" style="background:repeating-linear-gradient(45deg,#D8D4E2 0 3px,#EFEDF4 3px 6px)"></span>Booked</span>
             <span><span class="sw" style="background:var(--purple-2)"></span>Yours</span>
             <span><span class="sw" style="background:var(--amber)"></span>Selected</span>
-            <span class="spacer"></span><span>Drag across free time to choose</span>
+            <span class="spacer"></span><span>Click to add/remove 30 minutes · Drag to select a range</span>
           </div>
         </div>
         ${issues.map(([k, t]) => `<div class="${k}">${esc(t)}</div>`).join("")}
