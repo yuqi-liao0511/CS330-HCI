@@ -83,7 +83,7 @@ function render() {
     <div class="section-head">
       <div>
         <h1>Group booking</h1>
-        <p class="lede">Find a time that works for your group, then a room that fits what you need.</p>
+        <p class="lede">Find a time that works for your group, then a room that fits your needs.</p>
       </div>
     </div>
     <nav class="steps" aria-label="Steps">
@@ -103,13 +103,13 @@ function step1(body) {
   const days = nextDays(7);
   body.innerHTML = `
     <div class="stack" style="gap:20px">
-      <label class="field" style="max-width:420px">What's the meeting?
+      <label class="field" style="max-width:420px">Meeting Title
         <input type="text" id="p-title" value="${esc(plan.title)}" placeholder="e.g. HCI project meeting" maxlength="60">
       </label>
       <div class="choices" role="radiogroup" aria-label="How do you want to pick a time?">
         <button class="choice ${plan.mode === "group" ? "on" : ""}" role="radio" aria-checked="${plan.mode === "group"}" data-mode="group">
           <strong>Find a time with my group</strong>
-          <span class="muted">Everyone marks when they're free, and we suggest the time that works best. Rooms come next.</span>
+          <span class="muted">Everyone marks when they're free, and we suggest times that work best. Rooms come next.</span>
         </button>
         <button class="choice ${plan.mode === "solo" ? "on" : ""}" role="radio" aria-checked="${plan.mode === "solo"}" data-mode="solo">
           <strong>I already know the time</strong>
