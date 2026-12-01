@@ -101,6 +101,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--purple); }
 .gb-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .gb-head > div:first-child { flex: 1; min-width: 260px; }
 .gb-toggle { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.gb-toggle .btn { min-width: 150px; }
+#g-reset { color: var(--muted); }
+#g-reset:hover { color: var(--red); border-color: var(--red); }
+.modal.small-modal { width: min(440px, 100%); }
 .back { padding-left: 0; margin-bottom: 4px; }
 .filter-panel { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--bg); max-width: 640px; }
 .filter-panel input { width: 100%; }
@@ -208,6 +212,7 @@ details.others summary { cursor: pointer; font-weight: 700; color: var(--purple)
   .wk-h .short { display: inline; }
   .gb { padding: 16px 12px; }
   .gb-toggle { flex-direction: row; align-items: center; }
+  .gb-toggle .btn { min-width: 0; }
     .topbar { gap: 0; padding: 0 12px; height: auto; flex-wrap: wrap; }
   .brand { height: 48px; }
   .tabs { width: 100%; height: 46px; }

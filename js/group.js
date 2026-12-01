@@ -133,6 +133,7 @@ function render() {
         <div class="gb-toggle">
           ${youAvatar()}
           <button class="btn sm" id="g-toggle">${group ? "Your availability" : "Group availability"}</button>
+          ${group ? `<button class="btn sm" id="g-reset" title="Clear the group, availability and filters">Reset</button>` : ""}
         </div>
       </div>
       ${!group && plan.active === -1 ? `<div class="who-card">
@@ -301,6 +302,7 @@ function wireCommon() {
 
 function wireGroup() {
   $("#g-invite", root).addEventListener("click", openInvite);
+  $("#g-reset", root).addEventListener("click", confirmReset);
   $("#g-filter", root).addEventListener("click", () => { filterOpen = !filterOpen; render(); if (filterOpen) $("#f-q", root)?.focus(); });
   $("#f-q", root)?.addEventListener("input", (e) => { filterQuery = e.target.value; $("#f-opts", root).innerHTML = filterOptionChips(); });
 
@@ -627,14 +629,30 @@ function book(room) {
     title: plan.title || "Group meeting", people: plan.members.length,
     members: plan.members.length > 1 ? plan.members.map((m) => m.name) : null, source: "group",
   });
-  // Booked: start fresh. Clear the group, everyone's availability, filters and the highlight
-  // (keep only your name so you don't have to type it again).
+  resetPlan();
+  thankYou(b, room);
+}
+
+// Start fresh: clear the group, everyone's availability, the booker, filters and the highlight.
+// Keeps only your name so you don't have to type it again. Bookings are not touched.
+function resetPlan() {
   const keepName = myName();
   plan = newPlan();
   if (keepName) plan.members[0].name = keepName;
   filterOpen = false; filterQuery = "";
   save(); render();
-  thankYou(b, room);
+}
+function confirmReset() {
+  closePopover();
+  openModal(`
+    <div class="modal-head"><h2 style="flex:1">Reset group booking?</h2><button class="btn sm" data-x aria-label="Close">✕</button></div>
+    <div class="modal-body">
+      <p>This clears the group, everyone's availability and your filters. Your bookings stay in My bookings.</p>
+      <div class="row"><span class="spacer"></span><button class="btn" data-x>Cancel</button><button class="btn primary" id="reset-yes">Reset</button></div>
+    </div>`, { label: "Reset group booking", onMount: (m) => {
+    m.classList.add("small-modal");
+    $("#reset-yes", m).addEventListener("click", () => { closeModal(); resetPlan(); toast("Group booking reset"); });
+  } });
 }
 
 function thankYou(b, room) {
