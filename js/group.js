@@ -627,7 +627,13 @@ function book(room) {
     title: plan.title || "Group meeting", people: plan.members.length,
     members: plan.members.length > 1 ? plan.members.map((m) => m.name) : null, source: "group",
   });
-  plan.sel = null; plan.view = "group"; save(); render();
+  // Booked: start fresh. Clear the group, everyone's availability, filters and the highlight
+  // (keep only your name so you don't have to type it again).
+  const keepName = myName();
+  plan = newPlan();
+  if (keepName) plan.members[0].name = keepName;
+  filterOpen = false; filterQuery = "";
+  save(); render();
   thankYou(b, room);
 }
 
