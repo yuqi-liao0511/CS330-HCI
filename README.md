@@ -7,19 +7,13 @@ A working prototype for finding and booking campus rooms for group work. It comb
 ## What's in it
 
 **Group booking (Prototype 1, main focus)**
-1. **Plan**: name the meeting, choose days, and pick a path: find a time with your group, or skip availability if you already know the time (from Kaylyn's feedback).
-2. **Pick a time**: when2meet-style grids. Mark your own availability by dragging, see the group heat map, get "best time" suggestions, and pick the meeting time once by dragging down a day (fixes "picking a time twice").
-   - Add groupmates by name, or load sample groupmates for testing.
-   - **Copy availability link** shares the group's availability. Each person opens it, adds their times, and shares the updated link back. (No server, so the link carries the data.)
-3. **Choose a room** with filters:
-   - Starting building and **distance** (max walking minutes)
-   - Group size, room type (study room, classroom, event space, kitchen, practice room)
-   - Must-have features (screen, whiteboard, soundproof, outlets, natural light, step-free access)
-   - Buildings, and "only rooms open to all students"
-   - Sort by closest, best fit for group size, or free longest after
-   - Rooms that don't match every filter still appear under "Other rooms", with the reason (from Zoe's feedback).
-   - Each room shows its **booking time limit**; the room pop-up shows technology details, directions and the day's schedule.
-4. **Share**: a link for the group with event name, room, time and directions, plus an "Add to calendar" (.ics) download.
+Based on the Nov 11 sketch.
+1. **Group Booking**: a Monday–Sunday week grid (8 AM–9 PM) with layered availability, like when2meet. Each available person adds an equal layer of green, so solid green means everyone is free. If you're the only member, every time counts as available (1/1), so you can skip filling out your availability and go straight to highlighting a time.
+   - Group member avatars, with **+** to invite someone: enter their email and a message, then **Send** (opens your email app with an invite link) or **Copy invite link**. The same pop-up lists the group, lets you remove people, and can add sample groupmates for testing.
+   - Room filter chips (for example **TV** and **+3** = seats 3 or more), with **+** to open a searchable list of seat counts, features, room types and buildings. Click a chip to remove it.
+   - **Drag down a day to highlight a time** (a single click highlights one hour). A pop-up then shows who's free for the whole time and the rooms that are open and match your filters, plus "Other available rooms" with the reason they don't match (from Zoe's feedback). Works even with no availability marked, for people who already know their time (from Kaylyn's feedback). ✕ or Esc clears the highlight.
+2. **Fill out your availability**: toggled with the button at the top right. Drag to mark when you're free. When opened from an invite link, it says who invited you. **Copy link to share your times** sends your updated availability back to the group (no server, so the link carries the data).
+3. **Confirm your booking**: clicking a room in the pop-up opens a confirmation page with the room's details (features, booking time limit, who can book, technology, directions), the time, who's available, and an event name. **Confirm booking** shows a thank-you pop-up with a link for the group and **Add to calendar** (.ics).
 
 **Quick find (Prototype 2)**
 - Rooms open right now, closest first, with "free until" times and walking minutes.
