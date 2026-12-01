@@ -89,6 +89,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--purple); }
 .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .78rem; flex: none; background: var(--c, var(--purple)); border: 2px solid var(--c, var(--purple)); }
 .avatar.pending { background: #fff; color: var(--c, var(--purple)); border-style: dashed; }
 .avatars { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.avatar.booker { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--amber); }
+.booker-note { font-size: .85rem; color: var(--muted); margin-left: 6px; }
+.booker-pick { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--muted); border: 1.5px solid var(--purple-line); border-radius: 16px; padding: 3px 10px 3px 6px; cursor: pointer; }
+.booker-pick.on { border-color: var(--amber); background: var(--amber-soft); color: #8a5a12; }
 .avatars.sm .avatar { width: 26px; height: 26px; font-size: .7rem; }
 .round-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
 .round-btn:hover { border-color: var(--purple); color: var(--purple); }

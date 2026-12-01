@@ -20,7 +20,7 @@ const mondayOf = (key) => addDays(key, -((parseKey(key).getDay() + 6) % 7));
 const newPlan = () => ({
   v: 2, view: "group", title: "",
   weekStart: mondayOf(todayKey()),
-  members: [{ name: "You", avail: [] }], active: 0, inviter: null,
+  members: [{ name: "You", avail: [] }], active: 0, inviter: null, booker: null,
   filters: { seats: null, amen: [], types: [], buildings: [] },
   roomId: null, sel: null,
 });
@@ -37,6 +37,10 @@ const weekDays = () => Array.from({ length: 7 }, (_, i) => addDays(plan.weekStar
 const me = () => plan.members[plan.active];
 // Booking just for yourself: no availability needed, every time counts as 1/1 available.
 const solo = () => plan.members.length === 1;
+// One person books for the group (stored by name so it survives links). Defaults to the first member.
+const bookerIdx = () => { const i = plan.members.findIndex((m) => m.name === plan.booker); return i >= 0 ? i : 0; };
+const bookerName = () => plan.members[bookerIdx()]?.name || "";
+const isBooker = () => solo() || (plan.active >= 0 && bookerIdx() === plan.active);
 const myName = () => (me() && me().name !== "You" ? me().name : "");
 
 export function mountGroup(el) {
@@ -83,7 +87,7 @@ function unpack(arr, days) {
 }
 function groupLink(extra = {}) {
   const days = linkDays();
-  return `${baseUrl()}#plan/${encode({ t: plan.title, d: days, m: plan.members.map((m) => ({ n: m.name, a: pack(m, days) })), ...extra })}`;
+  return `${baseUrl()}#plan/${encode({ t: plan.title, d: days, m: plan.members.map((m) => ({ n: m.name, a: pack(m, days) })), b: bookerName(), ...extra })}`;
 }
 
 // Opened from an invite or shared availability link (#plan/...)
@@ -94,6 +98,7 @@ export function loadSharedPlan(data) {
   plan = newPlan();
   plan.title = obj.t || "";
   plan.members = obj.m.map((m) => ({ name: m.n, avail: unpack(m.a, obj.d || []) }));
+  plan.booker = obj.b || null;
   const firstDay = (obj.d || []).find((d) => d >= todayKey());
   if (firstDay) plan.weekStart = mondayOf(firstDay);
   if (obj.i) {
@@ -120,7 +125,8 @@ function render() {
         <div>
           <h1>${group ? "Group Booking" : "Fill out your availability"}</h1>
           ${!group && plan.inviter ? `<p class="lede">${esc(plan.inviter)} invited you to the group${plan.title ? ` for <b>${esc(plan.title)}</b>` : ""}.</p>` : ""}
-          ${group ? `<div class="avatars" style="margin-top:12px">${avatarRow()}<button class="round-btn" id="g-invite" aria-label="Invite a group member" title="Invite a group member">+</button></div>
+          ${group ? `<div class="avatars" style="margin-top:12px">${avatarRow()}<button class="round-btn" id="g-invite" aria-label="Invite a group member" title="Invite a group member">+</button>
+            ${solo() ? "" : `<span class="booker-note">Booker: <b>${esc(bookerName())}</b>${isBooker() && bookerName() !== "You" ? " (you)" : ""}</span>`}</div>
           <div class="chips filter-row" style="margin-top:10px" aria-label="Room filters">${activeFilterChips()}<button class="chip add" id="g-filter" aria-expanded="${filterOpen}" aria-label="Add a room filter" title="Add a room filter">+</button></div>
           ${filterOpen ? filterPanel() : ""}` : ""}
         </div>
@@ -152,7 +158,8 @@ function render() {
 
 function avatar(m, i, size = "") {
   const empty = !m.avail.length && !solo();
-  return `<span class="avatar ${size} ${empty ? "pending" : ""}" style="--c:${colorFor(i)}" title="${esc(m.name)}${empty ? " (no times yet)" : ""}">${esc(initials(m.name))}</span>`;
+  const booker = !solo() && i === bookerIdx();
+  return `<span class="avatar ${size} ${empty ? "pending" : ""} ${booker ? "booker" : ""}" style="--c:${colorFor(i)}" title="${esc(m.name)}${booker ? " · booker" : ""}${empty ? " (no times yet)" : ""}">${esc(initials(m.name))}</span>`;
 }
 function avatarRow(list = plan.members.map((m, i) => [m, i])) {
   return list.map(([m, i]) => avatar(m, i)).join("");
@@ -367,6 +374,7 @@ function showRoomsPopover() {
       <button class="btn sm ghost" data-pop-x aria-label="Clear selection">✕</button></div>
     <div class="small muted" style="margin-top:8px">Available (${free.length}/${plan.members.length})</div>
     <div class="avatars sm">${free.length ? avatarRow(free) : `<span class="small muted">Nobody has marked this whole time</span>`}</div>
+    ${isBooker() ? "" : `<p class="small muted" style="margin-top:8px">Only ${esc(bookerName())} can book for this group. You can still look at rooms.</p>`}
     <div class="pop-list">
       <div class="pop-sub">Available rooms (${good.length})</div>
       ${good.map((x) => card(x, false)).join("") || `<p class="small muted">No open rooms match your filters for this whole time.</p>`}
@@ -479,13 +487,15 @@ function openInvite() {
         <span class="spacer"></span>
         <button class="btn" id="inv-copy">Copy invite link</button>
         <button class="btn primary" id="inv-send">Send</button></div>
-      ${plan.members.length > 1 ? `<div><div class="small muted" style="margin-bottom:6px">In this group</div>
-        <div class="stack" style="gap:4px">${plan.members.map((m, i) => `<div class="row" style="gap:8px">${avatar(m, i)}<span style="flex:1">${esc(m.name)}${i === plan.active ? ' <span class="tag">you</span>' : ""}<br><span class="small muted">${m.email ? esc(m.email) + " · " : ""}${m.avail.length ? durationLabel(m.avail.length) + " marked" : "no times yet"}</span></span>
+      ${plan.members.length > 1 ? `<div><div style="font-weight:700;font-size:.9rem">In this group</div>
+        <p class="small muted" style="margin:2px 0 8px">Choose who books the room. Only the booker can confirm a booking, and anyone in the group can change who it is.</p>
+        <div class="stack" style="gap:4px" role="radiogroup" aria-label="Who books the room">${plan.members.map((m, i) => `<div class="row" style="gap:8px">${avatar(m, i)}<span style="flex:1">${esc(m.name)}${i === plan.active ? ' <span class="tag">you</span>' : ""}<br><span class="small muted">${m.email ? esc(m.email) + " · " : ""}${m.avail.length ? durationLabel(m.avail.length) + " marked" : "no times yet"}</span></span>
+          <label class="booker-pick ${i === bookerIdx() ? "on" : ""}"><input type="radio" name="booker" value="${i}" ${i === bookerIdx() ? "checked" : ""}>Booker</label>
           ${i !== plan.active ? `<button class="btn sm ghost danger" data-rm="${i}" aria-label="Remove ${esc(m.name)}">Remove</button>` : ""}</div>`).join("")}</div></div>` : ""}
     </div>`, { label: "Invite a group member", onMount: (m) => {
     const read = () => {
       const from = $("#inv-from", m)?.value.trim();
-      if (from && me()) me().name = from;
+      if (from && me()) { const was = bookerIdx() === plan.active; me().name = from; if (was) plan.booker = from; }
       const email = $("#inv-email", m).value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#inv-err", m).textContent = "Enter a valid email address."; $("#inv-email", m).focus(); return null; }
       let idx = plan.members.findIndex((x) => x.email === email);
@@ -505,9 +515,17 @@ function openInvite() {
     });
     $("#inv-copy", m).addEventListener("click", () => { const r = read(); if (!r) return; closeModal(); render(); copyText(r.link); });
     $("#inv-sample", m).addEventListener("click", () => { closeModal(); addSamples(); });
+    $$('input[name="booker"]', m).forEach((r) => r.addEventListener("change", () => {
+      plan.booker = plan.members[+r.value].name;
+      save(); render(); closeModal(); openInvite();
+      toast(`${plan.booker} will book the room`);
+    }));
     $$("[data-rm]", m).forEach((b) => b.addEventListener("click", () => {
-      const i = +b.dataset.rm; plan.members.splice(i, 1);
+      const i = +b.dataset.rm;
+      const wasBooker = i === bookerIdx();
+      plan.members.splice(i, 1);
       if (plan.active > i) plan.active--;
+      if (wasBooker) plan.booker = me()?.name || null;
       save(); closeModal(); render(); openInvite();
     }));
   } });
@@ -552,6 +570,7 @@ function renderConfirm() {
   if (len / 2 > room.maxH) issues.push(["bad", `This room can be booked for up to ${room.maxH} hours at a time. Go back and highlight a shorter time.`]);
   if (room.cap < need) issues.push(["warn", `This room seats ${room.cap}; your group has ${need}.`]);
   if (room.access !== "All students") issues.push(["warn", `Booking limited to: ${room.access}.`]);
+  if (!isBooker()) issues.push(["bad", `Only ${bookerName()} can book for this group. Ask them to book it, or change the booker.`]);
   const blocking = issues.some(([k]) => k === "bad");
   root.innerHTML = `
     <div class="gb card confirm">
@@ -580,6 +599,7 @@ function renderConfirm() {
           <label class="field" style="margin-top:16px">Event name (shown to your group)
             <input type="text" id="c-title" value="${esc(plan.title)}" placeholder="e.g. HCI project meeting" maxlength="60"></label>
           ${issues.map(([k, t]) => `<div class="${k}" style="margin-top:10px">${esc(t)}</div>`).join("")}
+          ${solo() ? "" : `<div class="small" style="margin-top:10px">Booker: <b>${esc(bookerName())}</b>${isBooker() && bookerName() !== "You" ? " (you)" : ""} · <button class="link" id="c-booker">Change booker</button></div>`}
           <div class="row" style="margin-top:16px">
             <button class="btn" id="c-cancel">Back</button>
             <span class="spacer"></span>
@@ -593,11 +613,13 @@ function renderConfirm() {
   $("#c-cancel", root).addEventListener("click", back);
   $("#c-title", root).addEventListener("change", (e) => { plan.title = e.target.value; save(); });
   $("#c-book", root).addEventListener("click", () => book(room));
+  $("#c-booker", root)?.addEventListener("click", openInvite);
 }
 
 
 function book(room) {
   const sel = plan.sel; if (!sel) return;
+  if (!isBooker()) { toast(`Only ${bookerName()} can book for this group`); return; }
   if (!roomStatus(room, sel.day, sel.start, sel.end).free) { toast("Part of that time is no longer open"); render(); return; }
   plan.title = $("#c-title", root).value.trim();
   const b = store.addBooking({
